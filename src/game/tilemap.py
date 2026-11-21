@@ -27,9 +27,6 @@ class TileMap:
         self.tiles = {}
         self.sprite_firstgid = None
         self.render = render
-        if self.render:
-            self.load_tilesets(tmx_path.parent)
-        self.entities = self.load_objects()
         # Charge chaque tileset déclaré dans le .tmx
         self.load_tilesets(tmx_path.parent)
         self.entities = self.load_objects()

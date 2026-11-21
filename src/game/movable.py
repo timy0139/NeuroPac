@@ -69,8 +69,19 @@ class Movable(Entities):
             self.progress += step
             distance -= step
             if self.progress >= self.tile:
-                self.arrive()              
+                self.arrive()
         self.update_position()
         if self.moving:
-            super().update(dt)                  
-      
+            super().update(dt)
+
+    # Pour la simulation, pas besoin de faire pixel par pixel mais case par case
+    def step_tile(self):
+        if self.target is None and not self.start_move():
+            self.moving = False
+            return self.tile / self.speed * 1000
+        self.moving = True
+        duration = (self.tile - self.progress) / self.speed * 1000
+        self.progress = self.tile
+        self.arrive()
+        self.update_position()
+        return duration
