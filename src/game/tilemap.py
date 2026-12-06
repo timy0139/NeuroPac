@@ -94,8 +94,9 @@ class TileMap:
         return entities
 
     def is_walkable(self, col, row):
-        if col < 0 or col >= self.width or row < 0 or row >= self.height:
+        if row < 0 or row >= self.height:
             return False
+        col %= self.width
         return self.matrix[row][col] in utils.WALKABLE_TILES
 
     def eat_gomme(self, col, row):

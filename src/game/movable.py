@@ -38,7 +38,7 @@ class Movable(Entities):
         elif not self.can_go(self.direction):
             return False
         dx, dy = DIRECTIONS[self.direction]
-        self.target = (self.col + dx, self.row + dy)  
+        self.target = ((self.col + dx) % self.tilemap.width, self.row + dy)  
         self.progress = 0.0
 
     def arrive(self):
