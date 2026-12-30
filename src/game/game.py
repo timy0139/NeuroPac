@@ -16,24 +16,18 @@ KEY_DIRECTIONS = {
     pygame.K_DOWN: "down", pygame.K_s: "down",
 }
 class Game:
-    def __init__(self, render=True, ai_controled=False):
-        self.render = render
-        self.ai_controled = ai_controled
-        if self.render:
-            pygame.init()
-            self.screen = Screen()
-            self.hud = Hud()
-            
-        else:
-            self.screen = None
-            self.hud = None
-            self.font = None
-
-        self.pacman = None
+    def __init__(self, ia=None, max_seconds=None):
+        pygame.init()
+        self.screen = Screen()
+        self.hud = Hud()
         self.running = False
         self.debug = False
+        self.ia = ia
+        self.max_seconds = max_seconds
         self.tilemap = TileMap(utils.MAP_FILE)
-        self.entities = self.create_entities()   
+        self.simulator = Simulator(self.tilemap, self.max_seconds)
+        if self.ia is not None:
+            self.simulator.set_ia(self.ia)
 
     def read_keyboard(self):
         keys = pygame.key.get_pressed()
@@ -44,7 +38,7 @@ class Game:
 
     def create_entities(self):
         self.tilemap = TileMap(utils.MAP_FILE)
-        self.simulator = Simulator(self.tilemap)
+        self.simulator = Simulator(self.tilemap, self.max_seconds)
 
     def hundle_events(self):
         for event in pygame.event.get():
@@ -57,7 +51,8 @@ class Game:
                 self.reset()
 
     def update(self, dt):
-        self.read_keyboard()
+        if self.ia is None:
+            self.read_keyboard()
         self.simulator.update(dt)
         if self.simulator.finished:
             pygame.display.set_caption(f"NeuroPac | partie terminée | score{self.simulator.pacman.score} | R pour rejouer")
@@ -92,8 +87,7 @@ class Game:
         self.running = True
         while self.running:
             self.update(self.screen.get_deltatime())
-            if self.render:
-                self.hundle_events()
-                self.draw()
-                self.screen.update()
+            self.hundle_events()
+            self.draw()
+            self.screen.update()
         self.quit()

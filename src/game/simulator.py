@@ -7,6 +7,7 @@ ACTIONS = ["left", "right", "up", "down"]
 class Simulator:
     def __init__(self, tilemap, max_seconds=None):
         self.tilemap = tilemap
+        self.ia = None
         self.max_miliseconds = None if max_seconds is None else max_seconds * 1000
         self.ms_passés = 0.0
         self.finished = False
@@ -36,6 +37,8 @@ class Simulator:
         self.ms_passés = 0.0
         self.finished = False
         self.won = False
+        if self.ia is not None:
+            self.ia()
         return self.get_vue()
 
     def check_finished(self):
@@ -72,6 +75,17 @@ class Simulator:
             "moved": (self.pacman.col, self.pacman.row) != position_before,
         }
         return self.get_vue(), info, self.finished
+
+    def set_ia(self, ia):
+        self.ia = ia
+        self.arm_ia()
+
+    def arm_ia(self):
+        self.pacman.on_center = self.ask_ia    # à chaque centre de case
+        self.ask_ia()                          # et une première fois au départ
+
+    def ask_ia(self):
+        self.pacman.set_direction(self.ia.action(self.get_vue()))
 
     def update(self, dt):
         if self.finished:

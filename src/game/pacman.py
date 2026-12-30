@@ -7,6 +7,7 @@ class Pacman(Movable):
     def __init__(self, x, y, tilemap):
         super().__init__("pacman", x, y, sprites.PACMAN_FRAMES, tilemap, "left", utils.PACMAN_SPEED)
         self.score = 0 
+        self.on_center = None
 
     def set_direction(self, direction):
         self.next_direction = direction
@@ -21,3 +22,5 @@ class Pacman(Movable):
         if tile == utils.SPECIAL_TILE:
             self.score += 50
 
+        if self.on_center is not None:
+                self.on_center()
